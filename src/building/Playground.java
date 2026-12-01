@@ -2,6 +2,7 @@ package building;
 
 import character.Character;
 import enumeration.CleanlinessLevel;
+import java.util.Set;
 
 /** Aire de jeux : ouverte, divertissement, comportement libre en créature, salit vite. */
 public class Playground extends Building {
@@ -11,13 +12,8 @@ public class Playground extends Building {
     }
 
     @Override
-    protected boolean acceptsType(Character character) {
-        return true;
-    }
-
-    @Override
-    protected boolean canWelcome(Character character) {
-        return true;
+    protected Set<Class<? extends Character>> allowedTypes() {
+        return Set.of(Character.class);
     }
 
     /** Lieu ouvert. */
@@ -29,8 +25,8 @@ public class Playground extends Building {
     /** Le personnage joue et se comporte librement en créature, ce qui salit l'aire. */
     @Override
     protected void activity(Character character) {
-        character.play();
-        character.actAsCreature();
+        activate(character);
+        character.makeNoise(character.getName() + " joue librement.");
         degradeCleanliness();
     }
 

@@ -1,7 +1,8 @@
 package building;
 
 import character.Character;
-import character.Creature;
+import character.creature.Creature;
+import java.util.Set;
 
 /** Enclos : n'accueille qu'un seul type de créature à la fois, permet le repos. */
 public class Enclosure extends Building {
@@ -14,22 +15,14 @@ public class Enclosure extends Building {
 
     /** Seules les créatures sont acceptées. */
     @Override
-    protected boolean acceptsType(Character character) {
-        return character instanceof Creature;
-    }
-
-    @Override
-    protected boolean canWelcome(Character character) {
-        return true;
+    protected Set<Class<? extends Character>> allowedTypes() {
+        return Set.of(Creature.class);
     }
 
     /** Un seul type de créature à la fois : comparaison avec la classe du premier occupant. */
     @Override
     protected boolean compatibleWithOccupants(Character character) {
-        if (getPresentCharacters().isEmpty()) {
-            return true;
-        }
-        return getPresentCharacters().get(0).getClass() == character.getClass();
+        return getPresentCharacters().isEmpty() || getPresentCharacters().get(0).getClass() == character.getClass();
     }
 
     /** Certains enclos sont ouverts, d'autres fermés. */
@@ -46,6 +39,6 @@ public class Enclosure extends Building {
     /** La créature se repose automatiquement. */
     @Override
     protected void activity(Character character) {
-        character.rest();
+        putToRest(character);
     }
 }

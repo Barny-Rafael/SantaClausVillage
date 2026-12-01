@@ -1,5 +1,6 @@
 package character;
 
+import building.Building;
 import enumeration.Gender;
 import interfaces.Noise;
 import food.Food;
@@ -11,6 +12,7 @@ public abstract class Character implements Noise {
     protected int hunger;
     protected boolean resting;
     protected int christmasMagic;
+    private Building currentBuilding;
 
     public Character(String nom, Gender gender, int age) {
         this.nom = nom;
@@ -81,5 +83,13 @@ public abstract class Character implements Noise {
 
     public void setChristmasMagic(int christmasMagic) {
         this.christmasMagic = christmasMagic;
+    }
+
+    public Building getCurrentBuilding(){
+        return currentBuilding;
+    }
+
+    public void setCurrentBuilding(Building currentBuilding) {
+        this.currentBuilding = currentBuilding;
     }
 }

@@ -1,28 +1,27 @@
 package building;
 
 import character.Character;
+import food.Food;
+import java.util.Set;
 
 /** Confiserie : tous les personnages peuvent s'y restaurer. */
 public class Confectionery extends Building {
+    private final Food servedFood;
 
-    public Confectionery(String name, double area, int capacity) {
+    public Confectionery(String name, double area, int capacity, Food servedFood) {
         super(name, area, capacity);
+        this.servedFood = servedFood;
     }
 
     /** Tous les types de personnages sont acceptés. */
     @Override
-    protected boolean acceptsType(Character character) {
-        return true;
-    }
-
-    @Override
-    protected boolean canWelcome(Character character) {
-        return true;
+    protected Set<Class<? extends Character>> allowedTypes() {
+        return Set.of(Character.class);
     }
 
     /** Le personnage mange automatiquement. */
     @Override
     protected void activity(Character character) {
-        character.eat();
+        character.eat(servedFood);
     }
 }

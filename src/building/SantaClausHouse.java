@@ -2,6 +2,8 @@ package building;
 
 import character.Character;
 
+import java.util.Set;
+
 /** Maison du Père Noël : bâtiment unique qui n'accueille aucun personnage. */
 public class SantaClausHouse extends Building {
 
@@ -10,16 +12,10 @@ public class SantaClausHouse extends Building {
         super(name, area, 0);
     }
 
-    /** Aucun type de personnage n'est accepté. */
+    /** Tous les types de personnages sont acceptés. */
     @Override
-    protected boolean acceptsType(Character character) {
-        return false;
-    }
-
-    /** Personne ne peut être accueilli. */
-    @Override
-    protected boolean canWelcome(Character character) {
-        return false;
+    protected Set<Class<? extends Character>> allowedTypes() {
+        return Set.of(Character.class);
     }
 
     /** La maison du Père Noël est unique dans le village. */
