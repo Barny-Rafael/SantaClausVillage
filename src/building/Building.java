@@ -1,11 +1,13 @@
 package building;
 import character.Character;
 import enumeration.CleanlinessLevel;
+import exception.AccessDeniedException;
 import exception.CapacityExceededException;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
+import java.util.Set;
 
 public abstract class Building {
     private final double area;
@@ -28,13 +30,6 @@ public abstract class Building {
         this.capacity = capacity;
     }
 
-    protected abstract boolean acceptsType(Character character);
-    protected abstract boolean canWelcome(Character character);
-
-    protected boolean compatibleWithOccupants(Character character) {
-        return true;
-    }
-
     public boolean isOpen() {
         return false;
     }
@@ -43,27 +38,86 @@ public abstract class Building {
         return false;
     }
 
+    /**
+     * Whitelist propre au bâtiment : types de personnages autorisés.
+     * Un ensemble vide signifie que personne n'est autorisé (refus par défaut).
+     */
+    protected abstract Set<Class<? extends Character>> allowedTypes();
+
+    /** Règle spécifique aux occupants (ex. non mixte). Par défaut : aucune contrainte. */
+    protected boolean compatibleWithOccupants(Character character) {
+        return true;
+    }
+
+    /** Vrai si le type du personnage figure dans la whitelist du bâtiment. */
+    private boolean isWhitelisted(Character character) {
+        for (Class<? extends Character> allowed : allowedTypes()) {
+            if (allowed.isInstance(character)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Contrôle d'accès commun à tous les bâtiments, sans effet de bord.
+     * @throws AccessDeniedException si le personnage n'est pas autorisé
+     */
+    public final void checkAccess(Character character) throws AccessDeniedException {
+        if (character == null) {
+            throw new IllegalArgumentException("Le personnage ne peut pas etre nul.");
+        }
+        if (!isWhitelisted(character)) {
+            throw new AccessDeniedException(character.getName() + " n'est pas autorisé dans "
+                    + getName() + " (type non autorisé).");
+        }
+        if (!compatibleWithOccupants(character)) {
+            throw new AccessDeniedException(character.getName() + " n'est pas compatible avec les occupants de "
+                    + getName() + ".");
+        }
+    }
+
     protected boolean isRestPlace() {
         return false;
     }
 
-    public void welcomed(Character character) throws CapacityExceededException {
-        if (character == null) {
-            throw new IllegalArgumentException("Le personnage ne peut pas etre nul.");
-        }
-        if (!canWelcome(character) || !acceptsType(character)) {
-            throw new IllegalArgumentException(
-                    "Ce personnage ne peut pas entrer dans " + getClass().getSimpleName() + "."
-            );
-        }
-        if (!compatibleWithOccupants(character)) {
-            throw new IllegalArgumentException("Ce personnage n'est pas compatible avec les occupants.");
-        }
+    public void welcomed(Character character) throws CapacityExceededException, AccessDeniedException {
+        checkAccess(character);
         if (presentCharacters.size() >= capacity) {
             throw new CapacityExceededException("Le bâtiment est complet.");
         }
         presentCharacters.add(character);
-        System.out.println(character.getName() + " est entré dans le bâtiment.");
+        System.out.println(character.getName() + " est entré dans " + getName() + ".");
+    }
+
+    /**
+     * Déplace le personnage vers ce bâtiment. La position n'est modifiée
+     * qu'après validation de l'accès et de la capacité.
+     */
+    public final void moveTo(Character character) throws AccessDeniedException, CapacityExceededException {
+        if (character != null && character.getCurrentBuilding() == this) {
+            return; // déjà sur place : rien à faire
+        }
+        welcomed(character);                       // lève une exception sans rien modifier
+        Building previous = character.getCurrentBuilding();
+        if (previous != null) {
+            previous.withdraw(character);          // quitte l'ancien bâtiment
+        }
+        character.setCurrentBuilding(this);        // met à jour la position
+    }
+
+    /** Met le personnage au repos (restOrActivate bascule, donc on teste d'abord l'état). */
+    protected void putToRest(Character character) {
+        if (!character.isResting()) {
+            character.restOrActivate();
+        }
+    }
+
+    /** Rend le personnage actif (travail, jeu, etc.). */
+    protected void activate(Character character) {
+        if (character.isResting()) {
+            character.restOrActivate();
+        }
     }
 
     protected void activity(Character character) {

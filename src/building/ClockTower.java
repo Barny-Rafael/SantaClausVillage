@@ -4,6 +4,7 @@ import character.Character;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Set;
 
 /** Tour de l'horloge : unique, n'accueille personne, compte la magie de Noël et donne l'heure. */
 public class ClockTower extends Building {
@@ -13,18 +14,13 @@ public class ClockTower extends Building {
     }
 
     @Override
-    protected boolean acceptsType(Character character) {
-        return false;
-    }
-
-    @Override
-    protected boolean canWelcome(Character character) {
-        return false;
-    }
-
-    @Override
     public boolean isUnique() {
         return true;
+    }
+
+    @Override
+    protected Set<Class<? extends Character>> allowedTypes() {
+        return Set.of();
     }
 
     /**

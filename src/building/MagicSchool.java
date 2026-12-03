@@ -1,6 +1,7 @@
 package building;
 
 import character.Character;
+import java.util.Set;
 
 /** École de magie : permet de se comporter librement en créature fantastique. */
 public class MagicSchool extends Building {
@@ -10,18 +11,15 @@ public class MagicSchool extends Building {
     }
 
     @Override
-    protected boolean acceptsType(Character character) {
-        return true;
+    protected Set<Class<? extends Character>> allowedTypes() {
+        return Set.of(Character.class);
     }
 
-    @Override
-    protected boolean canWelcome(Character character) {
-        return true;
-    }
 
     /** Le personnage adopte librement un comportement de créature fantastique. */
     @Override
     protected void activity(Character character) {
-        character.actAsCreature();
+        activate(character);
+        character.makeNoise(character.getName() + " se comporte comme une créature fantastique.");
     }
 }

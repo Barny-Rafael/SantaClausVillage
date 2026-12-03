@@ -77,4 +77,12 @@ public abstract class Character implements Noise {
     public Building getCurrentBuilding() {
         return currentBuilding;
     }
+
+    public Building getCurrentBuilding(){
+        return currentBuilding;
+    }
+
+    public void setCurrentBuilding(Building currentBuilding) {
+        this.currentBuilding = currentBuilding;
+    }
 }

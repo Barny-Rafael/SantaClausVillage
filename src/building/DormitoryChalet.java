@@ -2,6 +2,7 @@ package building;
 
 import character.Character;
 import character.humanoid.Humanoid;
+import java.util.Set;
 
 /** Chalet dortoir : non mixte, réservé aux humanoïdes qui s'y reposent. */
 public class DormitoryChalet extends Building {
@@ -10,15 +11,11 @@ public class DormitoryChalet extends Building {
         super(name, area, capacity);
     }
 
+
     /** Seuls les humanoïdes sont acceptés. */
     @Override
-    protected boolean acceptsType(Character character) {
-        return character instanceof Humanoid;
-    }
-
-    @Override
-    protected boolean canWelcome(Character character) {
-        return true;
+    protected Set<Class<? extends Character>> allowedTypes() {
+        return Set.of(Humanoid.class);
     }
 
     /** Non mixte : le nouvel arrivant doit avoir le même genre que les occupants. */
@@ -39,6 +36,6 @@ public class DormitoryChalet extends Building {
     /** Le personnage se repose automatiquement. */
     @Override
     protected void activity(Character character) {
-        character.rest();
+        putToRest(character);
     }
 }
