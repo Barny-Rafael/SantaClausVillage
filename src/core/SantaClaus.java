@@ -1,3 +1,8 @@
+package core;
+
+import character.Character;
+import building.Building;
+
 /**
  * Le Père Noël : il n'en existe qu'un seul (singleton).
  */
@@ -18,14 +23,14 @@ public final class SantaClaus {
      * Examine un bâtiment : affiche ses caractéristiques et celles de ses personnages.
      */
     public void examineBuilding(Building b) {
-        b.displayCharacteristics();
+        b.viewSpec();
     }
 
     /**
      * Demande l'entretien d'un bâtiment (seulement s'il est sale et vide).
      */
     public void requestMaintenance(Building b) {
-        if (b.cleanliness == CleanlinessLevel.MAUVAIS && b.characters.isEmpty()) {
+        if (b.getCleanlinessLevel == CleanlinessLevel.MAUVAIS && b.characters.isEmpty()) {
             b.maintain();
         }
     }
