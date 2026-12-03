@@ -1,4 +1,5 @@
 package core;
+import building.Building;
 
 import building.Building;
 import java.util.List;
