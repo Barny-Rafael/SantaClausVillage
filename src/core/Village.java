@@ -1,4 +1,5 @@
 package core;
+import building.Building;
 
 import java.util.List;
 
@@ -19,7 +20,7 @@ public class Village {
     public void displayVillageStatus() {
         System.out.println("Village - surface max : " + maxSurface + " - capacité max : " + maxCapacity);
         for (Building b : buildings) {
-            b.displayCharacteristics();
+            b.viewSpec();
         }
     }
 
