@@ -1,5 +1,6 @@
 package character.creature;
 
+import building.Building;
 import character.Character;
 import enumeration.Gender;
 

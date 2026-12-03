@@ -12,7 +12,6 @@ public abstract class Character implements Noise {
     protected int hunger;
     protected boolean resting;
     protected int christmasMagic;
-    protected Building currentBuilding;
 
     public Character(String nom, Gender gender, int age) {
         this.nom = nom;
@@ -23,15 +22,13 @@ public abstract class Character implements Noise {
         this.christmasMagic = 0;
     }
 
-    public void move(Building building) {
-        try {
-            currentBuilding.withdraw(this);
-            this.currentBuilding = null;
-            building.add(this);
-            this.currentBuilding = building;
-        } catch(Exception e) {
-            e.printStackTrace();
-        }
+    public Character(String nom, Gender gender, int age, Building currentBuilding) {
+        this.nom = nom;
+        this.gender = gender;
+        this.age = age;
+        this.hunger = 0;
+        this.resting = true;
+        this.christmasMagic = 0;
     }
 
     public void makeNoise(String noise) {
@@ -74,15 +71,12 @@ public abstract class Character implements Noise {
         return christmasMagic;
     }
 
-    public Building getCurrentBuilding() {
-        return currentBuilding;
-    }
-
-    public Building getCurrentBuilding(){
-        return currentBuilding;
-    }
-
-    public void setCurrentBuilding(Building currentBuilding) {
-        this.currentBuilding = currentBuilding;
+    public String toString() {
+        return "Name: " + this.nom + ", "
+                + "Gender: " + this.gender + ", "
+                + "Age: " + this.age + ", "
+                + "Hunger: " + this.hunger + ", "
+                + "Resting: " + this.resting + ", "
+                + "ChristmasMagic: " + this.christmasMagic;
     }
 }

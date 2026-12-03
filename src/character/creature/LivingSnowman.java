@@ -8,7 +8,7 @@ public final class LivingSnowman extends Creature implements SupernaturalBeing {
 
     public LivingSnowman(String nom, Gender gender, int age) {
         super(nom, gender, age);
-        this.inside = true;
+        this.inside = false;
     }
 
     @Override
