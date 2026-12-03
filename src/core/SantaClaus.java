@@ -1,6 +1,5 @@
 package core;
 
-import character.Character;
 import building.Building;
 
 /**
@@ -39,6 +38,6 @@ public final class SantaClaus {
      * Transfère un personnage d'un bâtiment à un autre, si la destination l'accepte.
      */
     public void transferCharacter(Character c, Building destination) {
-        c.move(destination);
+        destination.moveTo(c);
     }
 }
