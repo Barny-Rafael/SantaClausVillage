@@ -3,6 +3,7 @@ package building;
 import character.Character;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 /** Réserve : n'accueille personne, stocke de la nourriture en quantités limitées. */
 public class Reserve extends Building {
@@ -17,14 +18,10 @@ public class Reserve extends Building {
         this.maxQuantityPerFood = maxQuantityPerFood;
     }
 
+    /** Tous les types de personnages sont acceptés. */
     @Override
-    protected boolean acceptsType(Character character) {
-        return false;
-    }
-
-    @Override
-    protected boolean canWelcome(Character character) {
-        return false;
+    protected Set<Class<? extends Character>> allowedTypes() {
+        return Set.of(Character.class);
     }
 
     /**

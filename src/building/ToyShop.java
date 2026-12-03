@@ -1,7 +1,8 @@
 package building;
 
 import character.Character;
-import character.creature.Creature;
+import character.humanoid.Humanoid;
+import java.util.Set;
 
 /** Boutique de jouets : lieu de divertissement interdit aux créatures. */
 public class ToyShop extends Building {
@@ -12,18 +13,14 @@ public class ToyShop extends Building {
 
     /** Tout le monde sauf les créatures. */
     @Override
-    protected boolean acceptsType(Character character) {
-        return !(character instanceof Creature);
-    }
-
-    @Override
-    protected boolean canWelcome(Character character) {
-        return true;
+    protected Set<Class<? extends Character>> allowedTypes() {
+        return Set.of(Humanoid.class);
     }
 
     /** Le personnage se divertit automatiquement. */
     @Override
     protected void activity(Character character) {
-        character.play();
+        activate(character);
+        System.out.println(character.getName() + " s'amuse dans la boutique.");
     }
 }
