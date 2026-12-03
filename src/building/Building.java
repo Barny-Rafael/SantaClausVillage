@@ -91,19 +91,18 @@ public abstract class Building {
     }
 
     /**
-     * Déplace le personnage vers ce bâtiment. La position n'est modifiée
-     * qu'après validation de l'accès et de la capacité.
+     * Déplace le personnage vers ce bâtiment en déléguant à Character.move.
+     * La position n'est modifiée qu'après validation de l'accès et de la capacité.
+     * Ne fait rien si le personnage s'y trouve déjà.
      */
     public final void moveTo(Character character) throws AccessDeniedException, CapacityExceededException {
-        if (character != null && character.getCurrentBuilding() == this) {
+        if (character == null) {
+            throw new IllegalArgumentException("Le personnage ne peut pas etre nul.");
+        }
+        if (character.getCurrentBuilding() == this) {
             return; // déjà sur place : rien à faire
         }
-        welcomed(character);                       // lève une exception sans rien modifier
-        Building previous = character.getCurrentBuilding();
-        if (previous != null) {
-            previous.withdraw(character);          // quitte l'ancien bâtiment
-        }
-        character.setCurrentBuilding(this);        // met à jour la position
+        character.move(this);
     }
 
     /** Met le personnage au repos (restOrActivate bascule, donc on teste d'abord l'état). */
@@ -146,11 +145,17 @@ public abstract class Building {
         }
     }
 
-    public void viewSpec() {
-        System.out.println("Superficie : " + area + " m² | Capacité : " + capacity + " | Propreté : " + cleanlinessLevel + " | Occupants : " + presentCharacters.size());
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Superficie : ").append(area).append(" m² | Capacité : ").append(capacity)
+                .append(" | Propreté : ").append(cleanlinessLevel)
+                .append(" | Occupants : ").append(presentCharacters.size());
         for (Character character : presentCharacters) {
-            System.out.println(" - " + character.getName() + " (" + character.getClass().getSimpleName() + ")");
+            sb.append("\n - ").append(character.getName())
+                    .append(" (").append(character.getClass().getSimpleName()).append(")");
         }
+        return sb.toString();
     }
 
     public double getArea() {
