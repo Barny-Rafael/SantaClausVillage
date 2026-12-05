@@ -6,15 +6,15 @@ import interfaces.Noise;
 import food.Food;
 
 public abstract class Character implements Noise {
-    protected final String nom;
+    protected final String name;
     protected final Gender gender;
     protected int age;
     protected int hunger;
     protected boolean resting;
     protected int christmasMagic;
 
-    public Character(String nom, Gender gender, int age) {
-        this.nom = nom;
+    public Character(String name, Gender gender, int age) {
+        this.name = name;
         this.gender = gender;
         this.age = age;
         this.hunger = 0;
@@ -22,8 +22,8 @@ public abstract class Character implements Noise {
         this.christmasMagic = 0;
     }
 
-    public Character(String nom, Gender gender, int age, Building currentBuilding) {
-        this.nom = nom;
+    public Character(String name, Gender gender, int age, Building currentBuilding) {
+        this.name = name;
         this.gender = gender;
         this.age = age;
         this.hunger = 0;
@@ -48,7 +48,7 @@ public abstract class Character implements Noise {
     }
 
     public String getName() {
-        return nom;
+        return name;
     }
 
     public Gender getGender() {
@@ -72,7 +72,7 @@ public abstract class Character implements Noise {
     }
 
     public String toString() {
-        return "Name: " + this.nom + ", "
+        return "Name: " + this.name + ", "
                 + "Gender: " + this.gender + ", "
                 + "Age: " + this.age + ", "
                 + "Hunger: " + this.hunger + ", "

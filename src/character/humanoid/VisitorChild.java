@@ -4,8 +4,8 @@ import enumeration.Gender;
 import interfaces.Fun;
 
 public final class VisitorChild extends Humanoid implements Fun {
-    public VisitorChild(String nom, Gender gender, int age) {
-        super(nom, gender, age);
+    public VisitorChild(String name, Gender gender, int age) {
+        super(name, gender, age);
     }
 
     @Override

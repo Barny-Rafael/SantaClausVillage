@@ -4,8 +4,8 @@ import enumeration.Gender;
 import interfaces.SupernaturalBeing;
 
 public final class NorthSpirit extends Creature implements SupernaturalBeing {
-    public NorthSpirit(String nom, Gender gender, int age) {
-        super(nom, gender, age);
+    public NorthSpirit(String name, Gender gender, int age) {
+        super(name, gender, age);
     }
 
     @Override
