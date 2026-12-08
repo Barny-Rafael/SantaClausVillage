@@ -1,5 +1,5 @@
-package main.interfaces;
+package interfaces;
 
 public interface Fun {
-    public void haveFun();
+    void haveFun();
 }

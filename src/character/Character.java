@@ -1,6 +1,7 @@
 package character;
 
 import building.Building;
+import enumeration.CleanlinessLevel;
 import enumeration.Gender;
 import interfaces.Noise;
 import food.Food;
@@ -74,12 +75,12 @@ public abstract class Character implements Noise {
         return christmasMagic;
     }
 
-    public Building getCurrentBuilding() {
+    public Building getCurrentBuilding(){
         return currentBuilding;
     }
 
-    public Building getCurrentBuilding(){
-        return currentBuilding;
+    public CleanlinessLevel getCleanlinessLevel() {
+        return currentBuilding.getCleanlinessLevel();
     }
 
     public void setCurrentBuilding(Building currentBuilding) {

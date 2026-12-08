@@ -1,5 +1,5 @@
-package main.interfaces;
+package interfaces;
 
 public interface SupernaturalBeing {
-    public void behaveAsSupernaturalBeing();
+    void behaveAsSupernaturalBeing();
 }
