@@ -29,7 +29,7 @@ public abstract class Character implements Noise {
             this.currentBuilding = null;
             building.add(this);
             this.currentBuilding = building;
-        } catch(Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -40,6 +40,13 @@ public abstract class Character implements Noise {
 
     public void eat(Food food) {
         this.hunger = Math.max(0, this.hunger - food.getNutritionalValue());
+    }
+
+    /**
+     * Augmente la faim du personnage (utilisée par la simulation du village).
+     */
+    public void increaseHunger(int amount) {
+        this.hunger += amount;
     }
 
     public void restOrActivate() {
@@ -78,11 +85,11 @@ public abstract class Character implements Noise {
         return currentBuilding;
     }
 
-    public Building getCurrentBuilding(){
-        return currentBuilding;
-    }
-
     public void setCurrentBuilding(Building currentBuilding) {
         this.currentBuilding = currentBuilding;
+    }
+    @Override
+    public String toString() {
+        return getName() + " (" + getClass().getSimpleName() + ")";
     }
 }
