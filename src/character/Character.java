@@ -1,6 +1,7 @@
 package character;
 
 import building.Building;
+import enumeration.CleanlinessLevel;
 import enumeration.Gender;
 import exception.AccessDeniedException;
 import exception.CapacityExceededException;
@@ -80,6 +81,10 @@ public abstract class Character implements Noise {
 
     public Building getCurrentBuilding(){
         return currentBuilding;
+    }
+
+    public CleanlinessLevel getCleanlinessLevel() {
+        return currentBuilding.getCleanlinessLevel();
     }
 
     public void setCurrentBuilding(Building currentBuilding) {

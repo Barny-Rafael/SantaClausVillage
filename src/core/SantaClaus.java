@@ -2,6 +2,8 @@ package core;
 
 import building.Building;
 import enumeration.CleanlinessLevel;
+import character.Character;
+import exception.CapacityExceededException;
 
 /**
  * Le Père Noël : il n'en existe qu'un seul (singleton).
@@ -30,7 +32,7 @@ public final class SantaClaus {
      * Demande l'entretien d'un bâtiment (seulement s'il est sale et vide).
      */
     public void requestMaintenance(Building b) {
-        if (b.cleanlinessLevel == CleanlinessLevel.BAD && b.presentCharacters.isEmpty()) {
+        if (b.getCleanlinessLevel() == CleanlinessLevel.BAD && b.getPresentCharacters().isEmpty()) {
             b.maintain();
         }
     }
@@ -38,7 +40,7 @@ public final class SantaClaus {
     /**
      * Transfère un personnage d'un bâtiment à un autre, si la destination l'accepte.
      */
-    public void transferCharacter(Character c, Building destination) {
+    public void transferCharacter(Character c, Building destination) throws CapacityExceededException {
         c.moveTo(destination);
     }
 

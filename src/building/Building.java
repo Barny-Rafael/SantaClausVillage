@@ -14,14 +14,14 @@ public abstract class Building {
     private final int capacity;
     private final String name;
     private CleanlinessLevel cleanlinessLevel;
-    private List<Character> presentCharacters;
+    private final List<Character> presentCharacters;
 
     public Building(String name, double area, int capacity) {
         if (area < 0) {
-            throw new IllegalArgumentException("La superficie ne peut pas etre negative.");
+            throw new IllegalArgumentException("La superficie ne peut pas être negative.");
         }
         if (capacity < 0) {
-            throw new IllegalArgumentException("La capacite ne peut pas etre negative.");
+            throw new IllegalArgumentException("La capacité ne peut pas être negative.");
         }
         this.presentCharacters = new ArrayList<>();
         this.cleanlinessLevel = CleanlinessLevel.GOOD;
@@ -65,7 +65,7 @@ public abstract class Building {
      */
     public final void checkAccess(Character character) throws AccessDeniedException {
         if (character == null) {
-            throw new IllegalArgumentException("Le personnage ne peut pas etre nul.");
+            throw new IllegalArgumentException("Le personnage ne peut pas être nul.");
         }
         if (!isWhitelisted(character)) {
             throw new AccessDeniedException(character.getName() + " n'est pas autorisé dans "

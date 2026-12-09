@@ -1,5 +1,5 @@
 package interfaces;
 
 public interface Noise {
-    public void makeNoise(String noise);
+    void makeNoise(String noise);
 }
