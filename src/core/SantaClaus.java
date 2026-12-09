@@ -41,6 +41,6 @@ public final class SantaClaus {
      * Transfère un personnage d'un bâtiment à un autre, si la destination l'accepte.
      */
     public void transferCharacter(Character c, Building destination) throws CapacityExceededException {
-        destination.moveTo(c);
+        c.move(destination);
     }
 }
