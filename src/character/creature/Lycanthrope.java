@@ -22,16 +22,16 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
     private boolean human;
     private static final List<Rank> rankList = List.of(Rank.values());
 
-    public Lycanthrope(String name, Gender gender, int age, Rank rank, boolean deaf) {
-        this(name, gender, age, rank, null, deaf);
+    public Lycanthrope(String name, Gender gender, int age, boolean deaf) {
+        this(name, gender, age, null, deaf);
     }
 
-    public Lycanthrope(String name, Gender gender, int age, Rank rank, Pack pack, boolean deaf) {
+    public Lycanthrope(String name, Gender gender, int age, Pack pack, boolean deaf) {
         super(name, gender, age);
         Random rand = new Random();
         this.impetuosity = rand.nextInt(1,101);
-        this.rank = rank;
         this.domination = rankList.indexOf(rank);
+        this.rank = null;
         if (age < 18) {
             this.ageCategory = AgeCategory.YOUNG;
             this.strength = rand.nextInt(34);

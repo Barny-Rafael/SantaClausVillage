@@ -47,6 +47,10 @@ public abstract class Character implements Noise {
         this.christmasMagic += amount;
     }
 
+    public void birthday() {
+        this.age = this.age + 1;
+    }
+
     public String getName() {
         return name;
     }

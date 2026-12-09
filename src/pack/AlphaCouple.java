@@ -2,6 +2,7 @@ package pack;
 
 import character.creature.Lycanthrope;
 import enumeration.Gender;
+import enumeration.Rank;
 
 import java.util.Random;
 import java.util.Scanner;
@@ -24,11 +25,23 @@ public class AlphaCouple {
             String name = scanner.nextLine();
             Gender[] genderTab = Gender.values();
             int randGender = rand.nextInt(genderTab.length);
-            new Lycanthrope(name, genderTab[randGender], 0,);
+            Lycanthrope temp = new Lycanthrope(name, genderTab[randGender], 0, male.getPack(), rand.nextBoolean());
+            if (temp.getPack().lycanthropesToString().contains("BETA")) {
+                temp.setRank(Rank.BETA);
+            }
+            temp.setRank(Rank.GAMMA);
         }
     }
 
+    public Lycanthrope getMale() {
+        return male;
+    }
+
+    public Lycanthrope getFemale() {
+        return female;
+    }
+
     public String toString() {
-        return this.male + " and " + this.female + " couple";
+        return this.male + " and " + this.female + " couple.";
     }
 }
