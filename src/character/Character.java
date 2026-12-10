@@ -9,34 +9,20 @@ import interfaces.Noise;
 import food.Food;
 
 public abstract class Character implements Noise {
-    protected final String nom;
+    protected final String name;
     protected final Gender gender;
     protected int age;
     protected int hunger;
     protected boolean resting;
     protected int christmasMagic;
-    protected Building currentBuilding;
 
-    public Character(String nom, Gender gender, int age) {
-        this.nom = nom;
+    public Character(String name, Gender gender, int age) {
+        this.name = name;
         this.gender = gender;
         this.age = age;
         this.hunger = 0;
         this.resting = true;
         this.christmasMagic = 0;
-    }
-
-    /**
-     * Déplace le personnage vers le bâtiment donné.
-     * welcomed() valide l'accès et la capacité avant toute modification : en cas de refus,
-     * l'exception est propagée et la position reste inchangée.
-     */
-    public void move(Building building) throws AccessDeniedException, CapacityExceededException {
-        building.welcomed(this);              // lève une exception sans rien modifier
-        if (currentBuilding != null) {
-            currentBuilding.withdraw(this);   // quitte l'ancien bâtiment
-        }
-        this.currentBuilding = building;      // met à jour la position
     }
 
     public void makeNoise(String noise) {
@@ -55,8 +41,12 @@ public abstract class Character implements Noise {
         this.christmasMagic += amount;
     }
 
+    public void birthday() {
+        this.age = this.age + 1;
+    }
+
     public String getName() {
-        return nom;
+        return name;
     }
 
     public Gender getGender() {
@@ -79,6 +69,13 @@ public abstract class Character implements Noise {
         return christmasMagic;
     }
 
+    public String toString() {
+        return "Name: " + this.name + ", "
+                + "Gender: " + this.gender + ", "
+                + "Age: " + this.age + ", "
+                + "Hunger: " + this.hunger + ", "
+                + "Resting: " + this.resting + ", "
+                + "ChristmasMagic: " + this.christmasMagic;
     public Building getCurrentBuilding(){
         return currentBuilding;
     }

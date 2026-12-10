@@ -6,9 +6,9 @@ import interfaces.SupernaturalBeing;
 public final class LivingSnowman extends Creature implements SupernaturalBeing {
     private boolean inside;
 
-    public LivingSnowman(String nom, Gender gender, int age) {
-        super(nom, gender, age);
-        this.inside = true;
+    public LivingSnowman(String name, Gender gender, int age) {
+        super(name, gender, age);
+        this.inside = false;
     }
 
     @Override
@@ -22,5 +22,9 @@ public final class LivingSnowman extends Creature implements SupernaturalBeing {
 
     public void insideOrNot() {
         this.inside = !inside;
+    }
+
+    public String toString() {
+        return super.toString() + "Inside: " + this.inside;
     }
 }

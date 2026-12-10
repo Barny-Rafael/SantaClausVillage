@@ -5,8 +5,8 @@ import interfaces.SupernaturalBeing;
 import interfaces.Work;
 
 public final class ChristmasFairy extends Humanoid implements SupernaturalBeing, Work {
-    public ChristmasFairy(String nom, Gender gender, int age) {
-        super(nom, gender, age);
+    public ChristmasFairy(String name, Gender gender, int age) {
+        super(name, gender, age);
     }
 
     @Override

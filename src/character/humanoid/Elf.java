@@ -35,4 +35,9 @@ public final class Elf extends Humanoid implements SupernaturalBeing, Work, Fun 
     public void pranksterOrNot() {
         this.prankster = !prankster;
     }
+
+    @Override
+    public String toString() {
+        return super.toString() + "prankster: " + this.prankster;
+    }
 }
