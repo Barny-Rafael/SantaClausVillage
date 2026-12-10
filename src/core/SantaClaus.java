@@ -3,7 +3,7 @@ package core;
 import building.Building;
 import character.Character;
 import character.creature.Lycanthrope;
-import character.creature.Pack;
+import pack.Pack;
 import enumeration.CleanlinessLevel;
 import exception.AccessDeniedException;
 import exception.CapacityExceededException;
@@ -49,6 +49,9 @@ public final class SantaClaus {
         if (character == null || destination == null) {
             throw new IllegalArgumentException("Le personnage et la destination ne peuvent pas être nuls.");
         }
+        if (character.getCurrentBuilding() == destination) {
+            throw new AccessDeniedException(character.getName() + " est déjà dans " + destination.getName() + ".");
+        }
         if (character instanceof Lycanthrope lycan && lycan.getPack() != null) {
             throw new AccessDeniedException(character.getName()
                     + " appartient à une meute : seule la meute entière peut être déplacée.");
@@ -75,12 +78,15 @@ public final class SantaClaus {
             }
         }
 
-        // 2. Vérifier la place avant de bouger qui que ce soit
+        // 2. Vérifier la place avant de bouger qui que ce se soit
         int toMove = 0;
         for (Lycanthrope member : pack.getLycanthropes()) {
             if (member.getCurrentBuilding() != destination) {
                 toMove++;
             }
+        }
+        if (toMove == 0) {
+            throw new AccessDeniedException("La meute est déjà dans " + destination.getName() + ".");
         }
         if (destination.getPresentCharactersNumber() + toMove > destination.getCapacity()) {
             throw new CapacityExceededException(destination.getName() + " n'a pas assez de place pour la meute.");

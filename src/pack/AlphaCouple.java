@@ -41,7 +41,7 @@ public class AlphaCouple {
         return female;
     }
 
-    public String pack
+    public String pack;
 
     @Override
     public String toString() {

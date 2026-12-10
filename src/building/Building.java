@@ -38,6 +38,16 @@ public abstract class Building {
         return false;
     }
 
+    /** Vrai pour un lieu de travail (atelier, bureau de poste). */
+    public boolean isWorkplace() {
+        return false;
+    }
+
+    /** Vrai pour un lieu de divertissement qui gère lui-même le divertissement de ses occupants. */
+    protected boolean isFunPlace() {
+        return false;
+    }
+
     /**
      * Whitelist propre au bâtiment : types de personnages autorisés.
      * Un ensemble vide signifie que personne n'est autorisé (refus par défaut).
