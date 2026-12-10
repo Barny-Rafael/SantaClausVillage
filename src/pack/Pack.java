@@ -79,8 +79,15 @@ public class Pack {
         }
     }
 
-    public void reproduce() {
-        this.alphaCouple.reproduce();
+    public List<Lycanthrope> reproduce() {
+        List<Lycanthrope> litter = this.alphaCouple.reproduce();
+        for (Lycanthrope pup : litter) {
+            this.lycanthropes.add(pup);
+            pup.setPack(this);
+            pup.setRank(Rank.GAMMA);
+            pup.calculateLevel();
+        }
+        return litter;
     }
 
     public void declareOmegaLycanthrope() {

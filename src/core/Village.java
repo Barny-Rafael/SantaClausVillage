@@ -29,6 +29,8 @@ import exception.AccessDeniedException;
 import exception.CapacityExceededException;
 import food.Food;
 import food.FoodType;
+import pack.Colony;
+import pack.Pack;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -73,6 +75,7 @@ public class Village {
     private final GameClock clock = GameClock.getInstance();
     private final Random random;
     private final Map<Elf, Integer> prankTurnsLeft = new HashMap<>();
+    private final Colony colony = new Colony(new ArrayList<>());
     private int turn = 0;
     private int actionsLeft = 0;
 
@@ -277,6 +280,22 @@ public class Village {
         Set<Character> noisy = randomNoises();
         lycanthropesWander();
         funeralEncounters(noisy);
+        colony.nextTurn(getLycanthropes(), clock);
+    }
+
+    /** Tous les lycanthropes présents dans le village. */
+    public List<Lycanthrope> getLycanthropes() {
+        List<Lycanthrope> wolves = new ArrayList<>();
+        for (Character c : getAllCharacters()) {
+            if (c instanceof Lycanthrope wolf) {
+                wolves.add(wolf);
+            }
+        }
+        return wolves;
+    }
+
+    public Colony getColony() {
+        return colony;
     }
 
     /** Un bonhomme de neige fondu n'est plus un personnage actif de la simulation. */
@@ -584,15 +603,16 @@ public class Village {
         Confectionery confectionery = new Confectionery("Confiserie", 80, 15, new Food(FoodType.BISCUIT));
         Playground playground = new Playground("Aire de jeux", 200, 20);
         MagicSchool magicSchool = new MagicSchool("École de magie", 120, 10);
+        Enclosure wolfEnclosure = new Enclosure("Enclos des loups", 300, 20, false);
 
         List<Building> buildings = List.of(
                 new SantaClausHouse("Maison du Père Noël", 200),
                 new ClockTower("Tour de l'horloge", 50),
                 new DormitoryChalet("Chalet dortoir", 100, 10),
-                enclosure, confectionery, workshop, postOffice, magicSchool, toyShop, playground,
+                enclosure, wolfEnclosure, confectionery, workshop, postOffice, magicSchool, toyShop, playground,
                 new Reserve("Réserve", 50, 100));
 
-        Village village = new Village(5000, 200, buildings, random);
+        Village village = new Village(5000, 250, buildings, random);
         try {
             village.place(workshop, new Elf("Pip", Gender.MALE, 120));
             village.place(workshop, new ChristmasFairy("Clochette", Gender.FEMALE, 300));
@@ -604,6 +624,18 @@ public class Village {
             village.place(confectionery, new Elf("Bilbo", Gender.MALE, 200));
             village.place(confectionery, new Lycanthrope("Fenrir", Gender.MALE, 40, false));
             village.place(magicSchool, new ChristmasFairy("Aurore", Gender.FEMALE, 150));
+            village.place(magicSchool, new Lycanthrope("Luna", Gender.FEMALE, 30, false));
+
+            List<Lycanthrope> wolves = List.of(
+                    new Lycanthrope("Akela", Gender.MALE, 35, false),
+                    new Lycanthrope("Raksha", Gender.FEMALE, 30, false),
+                    new Lycanthrope("Grisou", Gender.MALE, 25, false),
+                    new Lycanthrope("Nymeria", Gender.FEMALE, 22, false),
+                    new Lycanthrope("Vieux Loup", Gender.MALE, 65, false));
+            for (Lycanthrope wolf : wolves) {
+                village.place(wolfEnclosure, wolf);
+            }
+            village.colony.addPack(new Pack(new ArrayList<>(wolves)));
         } catch (AccessDeniedException | CapacityExceededException e) {
             throw new IllegalStateException("Village de départ invalide : " + e.getMessage(), e);
         }

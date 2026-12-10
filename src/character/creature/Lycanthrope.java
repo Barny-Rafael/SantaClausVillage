@@ -93,8 +93,13 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
         return false;
     }
 
+    public void returnToLycanthropeForm() {
+        this.human = false;
+    }
+
     public void attemptDomination(Lycanthrope target) {
-        if (target == this || target.isHuman() || this.human) {
+        if (target == this || target.isHuman() || this.human
+                || this.pack == null || this.pack != target.getPack() || this.pack.getAlphaCouple() == null) {
             return;
         }
         if (this.pack == null || target.getPack() == null || target.getPack() != this.pack) {
@@ -114,14 +119,13 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
                 target.domination -= 1;
                 int thisRankIndex = RANK_LIST.indexOf(this.getRank());
                 int targetRankIndex = RANK_LIST.indexOf(target.getRank());
-                if (thisRankIndex < targetRankIndex) {
+                if (thisRankIndex > targetRankIndex) {
                     Rank tempRank = this.rank;
                     this.rank = target.getRank();
                     target.setRank(tempRank);
                 }
                 if (pack.getAlphaCouple().getMale() == target && this.getGender() == Gender.MALE) {
                     this.pack.getAlphaCouple().getFemale().setRank(null);
-                    target.setPack(null);
                     this.pack.newPackHierarchy();
                     this.pack.formAlphaCouple(this);
                     if (RAND.nextDouble() < 0.3) {
@@ -146,6 +150,14 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
         if (!this.isDeaf()) {
             this.deaf = true;
         }
+    }
+
+    /** Valeur du rang dans le niveau : α vaut le plus, ω vaut 1, un solitaire (sans rang) vaut 0. */
+    private int rankValue() {
+        if (rank == null) {
+            return 0;
+        }
+        return RANK_LIST.size() - RANK_LIST.indexOf(rank);
     }
 
     public void calculateLevel() {
