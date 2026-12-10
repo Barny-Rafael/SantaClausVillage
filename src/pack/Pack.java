@@ -1,29 +1,99 @@
 package pack;
 
 import character.creature.Lycanthrope;
+import enumeration.AgeCategory;
+import enumeration.Gender;
 import enumeration.Rank;
 
 import java.util.List;
 
-public class Pack {
-    private List<Lycanthrope> lycanthropes;
-    private AlphaCouple alphaCouple;
+import static java.util.Collections.swap;
 
-    public Pack(List<Lycanthrope> lycanthropes, AlphaCouple alphaCouple) {
+public class Pack {
+    private final List<Lycanthrope> lycanthropes;
+    private AlphaCouple alphaCouple;
+    private static final List<Rank> rankList = List.of(Rank.values());
+
+    public Pack(List<Lycanthrope> lycanthropes) {
         this.lycanthropes = lycanthropes;
-        this.alphaCouple = alphaCouple;
-        newPackHierarchy();
+        for (Lycanthrope lycanthrope : lycanthropes) {
+            lycanthrope.setPack(this);
+        }
+        this.newPackHierarchy();
     }
 
     public void newPackHierarchy() {
-        // TODO: algo de tri pour donner le rang en fonction de leur level
+        int n = this.lycanthropes.size();
+        for (int i = n - 1; i >= 1; i--) {
+            for (int j = 0; j <= i - 1; j++) {
+                if (this.lycanthropes.get(j).getStrength() < this.lycanthropes.get(j + 1).getStrength()) {
+                    swap(this.lycanthropes, j, j+1);
+                }
+            }
+        }
+        if (this.alphaCouple == null) {
+            this.formAlphaCouple(null);
+        }
+        int rankIndex = 1;
+        int omegaIndex = rankList.size() - 1;
+        for (Lycanthrope lycanthrope :  this.lycanthropes) {
+            if (lycanthrope.getRank() != null) {
+                continue;
+            }
+            if (rankIndex < omegaIndex) {
+                lycanthrope.setRank(rankList.get(rankIndex));
+                rankIndex++;
+            } else {
+                lycanthrope.setRank(rankList.get(omegaIndex));
+            }
+            lycanthrope.calculateLevel();
+        }
+        this.declareOmegaLycanthrope();
     }
 
-    public void formAlphaCouple() {
+    public void formAlphaCouple(Lycanthrope male) {
+        Lycanthrope female = null;
+        int i = 0;
+        while ((male == null || female == null) && i < this.lycanthropes.size()) {
+            Lycanthrope lycanthrope = this.lycanthropes.get(i);
+            if (male == null
+                    && lycanthrope.getGender() == Gender.MALE
+                    && lycanthrope.getAgeCategory() == AgeCategory.ADULT) {
+                male =  lycanthrope;
+            }
+            if (female == null
+                    && lycanthrope.getGender() == Gender.FEMALE
+                    && lycanthrope.getAgeCategory() == AgeCategory.ADULT) {
+                female =  lycanthrope;
+            }
+            i++;
+        }
+        this.alphaCouple = new AlphaCouple(male, female);
+        male.setRank(Rank.ALPHA);
+        male.calculateLevel();
+        female.setRank(Rank.ALPHA);
+        female.calculateLevel();
     }
 
     public void reproduce() {
         this.alphaCouple.reproduce();
+    }
+
+    public void declareOmegaLycanthrope() {
+        double totalStrength = 0;
+        for (Lycanthrope l : this.lycanthropes) {
+            totalStrength += l.getStrength();
+        }
+        double averageStrength = totalStrength / this.lycanthropes.size();
+        for (int i = this.lycanthropes.size() - 1; i >= 0; i--) {
+            Lycanthrope lycanthrope = this.lycanthropes.get(i);
+            if (lycanthrope.getAgeCategory() == AgeCategory.ADULT
+                    && lycanthrope.getRank() != Rank.ALPHA
+                    && lycanthrope.getStrength() < averageStrength) {
+                lycanthrope.setRank(Rank.OMEGA);
+                lycanthrope.calculateLevel();
+            }
+        }
     }
 
     public List<Lycanthrope> getLycanthropes() {
@@ -46,19 +116,19 @@ public class Pack {
         return alphaCouple;
     }
 
-    public void setAlphaCouple(AlphaCouple alphaCouple) {
-        this.alphaCouple = alphaCouple;
-    }
-
     public String lycanthropesToString() {
         StringBuilder result = new StringBuilder();
-        for (Lycanthrope l : lycanthropes) {
-            result.append(l.toString()).append("\n");
+        for (Lycanthrope lycanthrope : lycanthropes) {
+            result.append(lycanthrope.toString()).append("\n");
         }
         return result.toString();
     }
 
-    public String toString(){
-        return "Alpha Couple: " + alphaCouple.toString() + " List of the pack’s lycanthropes: " + lycanthropes.toString() + ".";
+    @Override
+    public String toString() {
+        return "Pack{" +
+                "lycanthropes=" + lycanthropes +
+                ", alphaCouple=" + alphaCouple +
+                '}';
     }
 }

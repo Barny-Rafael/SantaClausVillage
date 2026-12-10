@@ -41,7 +41,13 @@ public class AlphaCouple {
         return female;
     }
 
+    public String pack
+
+    @Override
     public String toString() {
-        return this.male + " and " + this.female + " couple.";
+        return "AlphaCouple{" +
+                "male=" + male +
+                ", female=" + female +
+                '}';
     }
 }
