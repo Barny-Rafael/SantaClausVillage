@@ -1,6 +1,7 @@
 package character;
 
 import building.Building;
+import enumeration.CleanlinessLevel;
 import enumeration.Gender;
 import interfaces.Noise;
 import food.Food;
@@ -82,5 +83,15 @@ public abstract class Character implements Noise {
                 + "Hunger: " + this.hunger + ", "
                 + "Resting: " + this.resting + ", "
                 + "ChristmasMagic: " + this.christmasMagic;
+    public Building getCurrentBuilding(){
+        return currentBuilding;
+    }
+
+    public CleanlinessLevel getCleanlinessLevel() {
+        return currentBuilding.getCleanlinessLevel();
+    }
+
+    public void setCurrentBuilding(Building currentBuilding) {
+        this.currentBuilding = currentBuilding;
     }
 }

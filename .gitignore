@@ -24,5 +24,7 @@ hs_err_pid*
 replay_pid*
 
 # special idea
+*.iml
 .idea
 out
+target
