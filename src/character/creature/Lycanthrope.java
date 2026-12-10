@@ -145,11 +145,11 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
 
     public void calculateLevel() {
         if (this.ageCategory == AgeCategory.YOUNG) {
-            this.level = this.strength + this.domination + RANK_LIST.indexOf(rank);
+            this.level = this.strength + this.domination + (RANK_LIST.size() - RANK_LIST.indexOf(rank));
         } else if (this.ageCategory == AgeCategory.OLD) {
-            this.level = 2 * (this.strength + this.domination + RANK_LIST.indexOf(rank));
+            this.level = 2 * (this.strength + this.domination + (RANK_LIST.size() - RANK_LIST.indexOf(rank)));
         } else {
-            this.level = 3 * (this.strength + this.domination + RANK_LIST.indexOf(rank));
+            this.level = 3 * (this.strength + this.domination + (RANK_LIST.size() - RANK_LIST.indexOf(rank)));
         }
     }
 
