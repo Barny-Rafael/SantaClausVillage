@@ -15,6 +15,7 @@ public abstract class Character implements Noise {
     protected int hunger;
     protected boolean resting;
     protected int christmasMagic;
+    protected Building currentBuilding;
 
     public Character(String name, Gender gender, int age) {
         this.name = name;
@@ -25,12 +26,30 @@ public abstract class Character implements Noise {
         this.christmasMagic = 0;
     }
 
+    public void move(Building building) {
+        try {
+            currentBuilding.withdraw(this);
+            this.currentBuilding = null;
+            building.add(this);
+            this.currentBuilding = building;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     public void makeNoise(String noise) {
         System.out.println(noise);
     }
 
     public void eat(Food food) {
         this.hunger = Math.max(0, this.hunger - food.getNutritionalValue());
+    }
+
+    /**
+     * Augmente la faim du personnage (utilisée par la simulation du village).
+     */
+    public void increaseHunger(int amount) {
+        this.hunger += amount;
     }
 
     public void restOrActivate() {
@@ -76,6 +95,8 @@ public abstract class Character implements Noise {
                 + "Hunger: " + this.hunger + ", "
                 + "Resting: " + this.resting + ", "
                 + "ChristmasMagic: " + this.christmasMagic;
+    }
+
     public Building getCurrentBuilding(){
         return currentBuilding;
     }

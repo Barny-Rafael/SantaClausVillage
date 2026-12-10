@@ -19,9 +19,10 @@ public class Confectionery extends Building {
         return Set.of(Character.class);
     }
 
-    /** Le personnage mange automatiquement. */
+    /** On se restaure quand on ne se repose pas : le personnage se met en activité puis mange. */
     @Override
     protected void activity(Character character) {
+        activate(character);
         character.eat(servedFood);
     }
 }

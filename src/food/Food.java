@@ -9,6 +9,10 @@ public class Food {
         this.nutritionalValue = nutritionalValue;
     }
 
+    public Food(FoodType type) {
+        this(type.getLabel(), type.getNutritionalValue());
+    }
+
     public String getName() {
         return name;
     }

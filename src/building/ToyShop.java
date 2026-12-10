@@ -2,6 +2,7 @@ package building;
 
 import character.Character;
 import character.humanoid.Humanoid;
+import interfaces.Fun;
 import java.util.Set;
 
 /** Boutique de jouets : lieu de divertissement interdit aux créatures. */
@@ -21,6 +22,9 @@ public class ToyShop extends Building {
     @Override
     protected void activity(Character character) {
         activate(character);
+        if (character instanceof Fun funLover) {
+            funLover.haveFun();
+        }
         System.out.println(character.getName() + " s'amuse dans la boutique.");
     }
 }

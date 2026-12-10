@@ -1,8 +1,7 @@
 package building;
 
 import character.Character;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
+import core.GameClock;
 import java.util.List;
 import java.util.Set;
 
@@ -36,8 +35,8 @@ public class ClockTower extends Building {
         return total;
     }
 
-    /** Donne l'heure actuelle au format HH:mm. */
+    /** Donne la date de la simulation. */
     public String giveTime() {
-        return LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
+        return GameClock.getInstance().toString();
     }
 }
