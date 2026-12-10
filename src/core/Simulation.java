@@ -3,26 +3,47 @@ package core;
 import building.Building;
 import building.ClockTower;
 import character.Character;
+import character.creature.LivingSnowman;
+import character.humanoid.Elf;
 import enumeration.CleanlinessLevel;
 import exception.AccessDeniedException;
 import exception.CapacityExceededException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.Scanner;
 
+/**
+ * Simulation interactive (menu textuel) du village du Père Noël.
+ *
+ * <p>À la fin de chaque tour, {@link RandomEvents} fait vivre le village (activités automatiques, faim,
+ * fatigue, bruits, fonte des bonshommes de neige, farces, rencontres funèbres). Pendant son tour,
+ * le joueur dirige le Père Noël ({@link SantaClaus}) avec un nombre d'actions limité.</p>
+ *
+ * <p>{@link Village} n'expose pas ses bâtiments : la simulation reçoit donc la liste des bâtiments
+ * donnée au village.</p>
+ */
 public class Simulation {
 
-    public static final int VICTORY_MAGIC_THRESHOLD = 100;
-    public static final int DEFEAT_MAGIC_THRESHOLD = 0;
+    /** Hypothèse de simulation : le TD ne fixe aucun seuil. Victoire si la magie totale dépasse cette valeur. */
+    public static final int VICTORY_MAGIC_THRESHOLD = 300;
+    /** Hypothèse de simulation : défaite si la magie totale passe sous cette valeur. */
+    public static final int DEFEAT_MAGIC_THRESHOLD = -100;
+    /** Hypothèse de simulation : nombre d'actions « qui modifient l'état » par tour. */
     public static final int ACTIONS_PER_TURN = 3;
-    public enum Outcome {IN_PROGRESS, VICTORY, DEFEAT}
+
+    /** Issue de la partie. */
+    public enum Outcome { IN_PROGRESS, VICTORY, DEFEAT }
+
     private static final int INVALID = Integer.MIN_VALUE;
 
     private final Village village;
     private final List<Building> buildings;
     private final ClockTower clockTower;
     private final Scanner input;
+    private final SantaClaus santa = SantaClaus.getInstance();
+    private final RandomEvents events;
 
     private int turn = 1;
     private boolean quitRequested;
@@ -34,6 +55,11 @@ public class Simulation {
      * @param input     source des choix de l'utilisateur ; n'est jamais fermée par la simulation
      */
     public Simulation(Village village, List<Building> buildings, Scanner input) {
+        this(village, buildings, input, new Random());
+    }
+
+    /** Comme le constructeur précédent, avec un générateur aléatoire imposé (parties rejouables). */
+    public Simulation(Village village, List<Building> buildings, Scanner input, Random random) {
         if (village == null || buildings == null || input == null) {
             throw new IllegalArgumentException("Le village, les bâtiments et l'entrée sont obligatoires.");
         }
@@ -41,6 +67,7 @@ public class Simulation {
         this.buildings = List.copyOf(buildings);
         this.input = input;
         this.clockTower = findClockTower(this.buildings);
+        this.events = new RandomEvents(this.buildings, random);
     }
 
     private static ClockTower findClockTower(List<Building> buildings) {
@@ -52,14 +79,15 @@ public class Simulation {
         throw new IllegalArgumentException("Le village doit contenir une tour de l'horloge (total de magie).");
     }
 
-    /**
-     * Joue jusqu'à la victoire, la défaite, le choix « Quitter » ou la fin de l'entrée.
-     */
+    // ------------------------------------------------------------------ boucle principale
+
+    /** Joue jusqu'à la victoire, la défaite, le choix « Quitter » ou la fin de l'entrée. */
     public Outcome run() {
         System.out.println("=== Simulation du village du Père Noël ===");
         System.out.println("Victoire si la magie totale > " + VICTORY_MAGIC_THRESHOLD
                 + ", défaite si elle < " + DEFEAT_MAGIC_THRESHOLD + " (seuils choisis pour la simulation).");
-        System.out.println("Dans cette version, les activités ne modifient ni la magie ni la faim.");
+        System.out.println("Chaque fin de tour : activités, faim, fatigue, bruits, farces, fonte des bonshommes de neige"
+                + " et rencontres funèbres.");
 
         Outcome outcome = evaluateOutcome();
         while (outcome == Outcome.IN_PROGRESS && !quitRequested && !inputClosed) {
@@ -85,9 +113,7 @@ public class Simulation {
         }
     }
 
-    /**
-     * Calcule l'issue à partir de la magie totale du village (via la tour de l'horloge).
-     */
+    /** Calcule l'issue à partir de la magie totale du village (via la tour de l'horloge). */
     public Outcome evaluateOutcome() {
         int magic = totalMagic();
         if (magic > VICTORY_MAGIC_THRESHOLD) {
@@ -103,9 +129,8 @@ public class Simulation {
         return turn;
     }
 
-    /**
-     * Gestion des tours
-     */
+    // ------------------------------------------------------------------ gestion d'un tour
+
     private void playTurn() {
         int actionsLeft = ACTIONS_PER_TURN;
         boolean turnOver = false;
@@ -141,41 +166,43 @@ public class Simulation {
             }
         }
         if (turnOver) {
+            System.out.println();
+            System.out.println("--- Événements de la fin du tour " + turn + " ---");
+            events.advanceTime();
             turn++;
         }
     }
 
-    /**
-     * Actions
-     */
+    // ------------------------------------------------------------------ actions
+
     private void examineBuilding() {
         Building building = selectBuilding("Quel bâtiment examiner ?");
         if (building == null) {
             return;
         }
         System.out.println("--- " + building.getName() + " ---");
-        building.viewSpec();
+        santa.examineBuilding(building);
         for (Character character : building.getPresentCharacters()) {
             System.out.println("   * " + describeCharacter(character));
         }
     }
 
-    /**
-     * @return vrai si le bâtiment a réellement été nettoyé (l'action est alors décomptée)
-     */
+    /** @return vrai si le bâtiment a réellement été nettoyé (l'action est alors décomptée) */
     private boolean maintainBuilding() {
         Building building = selectBuilding("Quel bâtiment entretenir ?");
         if (building == null) {
             return false;
         }
         CleanlinessLevel before = building.getCleanlinessLevel();
-        building.maintain(); // la règle « sale et vide » est portée par Building, qui explique aussi un refus
-        return before != building.getCleanlinessLevel();
+        santa.requestMaintenance(building); // seulement si le bâtiment est sale et vide
+        if (before == building.getCleanlinessLevel()) {
+            System.out.println(building.getName() + " ne peut pas être entretenu : il doit être sale et vide.");
+            return false;
+        }
+        return true;
     }
 
-    /**
-     * @return vrai si le transfert a eu lieu
-     */
+    /** @return vrai si le transfert a eu lieu */
     private boolean transferCharacter() {
         Building source = selectBuilding("Depuis quel bâtiment ?");
         if (source == null) {
@@ -194,7 +221,7 @@ public class Simulation {
             return false;
         }
         try {
-            destination.moveTo(character);
+            santa.transferCharacter(character, destination);
         } catch (AccessDeniedException e) {
             System.out.println("Transfert refusé : " + e.getMessage());
             return false;
@@ -206,9 +233,7 @@ public class Simulation {
         return true;
     }
 
-    /**
-     * @return vrai si une activité a été déclenchée
-     */
+    /** @return vrai si une activité a été déclenchée */
     private boolean triggerActivity() {
         Building building = selectBuilding("Dans quel bâtiment déclencher une activité ?");
         if (building == null) {
@@ -224,9 +249,8 @@ public class Simulation {
         return true;
     }
 
-    /**
-     * Afficahe
-     */
+    // ------------------------------------------------------------------ affichage
+
     private void printTurnSummary(int actionsLeft) {
         System.out.println();
         System.out.println("=== Tour " + turn + " | heure du village : " + clockTower.giveTime()
@@ -264,7 +288,9 @@ public class Simulation {
                 + " - âge : " + character.getAge()
                 + " - faim : " + character.getHunger()
                 + " - " + (character.isResting() ? "au repos" : "actif")
-                + " - magie de Noël : " + character.getChristmasMagic();
+                + " - magie de Noël : " + character.getChristmasMagic()
+                + (character instanceof Elf && ((Elf) character).isPrankster() ? " - farceur" : "")
+                + (character instanceof LivingSnowman && ((LivingSnowman) character).isMelted() ? " - FONDU" : "");
     }
 
     private static String label(CleanlinessLevel level) {
@@ -294,9 +320,7 @@ public class Simulation {
 
     // ------------------------------------------------------------------ saisie
 
-    /**
-     * @return le bâtiment choisi, ou null si l'utilisateur annule ou saisit un choix invalide
-     */
+    /** @return le bâtiment choisi, ou null si l'utilisateur annule ou saisit un choix invalide */
     private Building selectBuilding(String prompt) {
         System.out.println(prompt);
         for (int i = 0; i < buildings.size(); i++) {
@@ -306,9 +330,7 @@ public class Simulation {
         return pick(buildings, readNumber("Numéro :", 0, buildings.size()));
     }
 
-    /**
-     * @return le personnage choisi dans le bâtiment, ou null (bâtiment vide, annulation, choix invalide)
-     */
+    /** @return le personnage choisi dans le bâtiment, ou null (bâtiment vide, annulation, choix invalide) */
     private Character selectCharacter(Building building, String prompt) {
         List<Character> present = building.getPresentCharacters();
         if (present.isEmpty()) {
@@ -334,9 +356,7 @@ public class Simulation {
         return items.get(number - 1);
     }
 
-    /**
-     * Lit un entier dans [min, max] ; renvoie INVALID (avec message) sinon, ou à la fin de l'entrée.
-     */
+    /** Lit un entier dans [min, max] ; renvoie INVALID (avec message) sinon, ou à la fin de l'entrée. */
     private int readNumber(String prompt, int min, int max) {
         System.out.print(prompt + " ");
         if (inputClosed || !input.hasNextLine()) {

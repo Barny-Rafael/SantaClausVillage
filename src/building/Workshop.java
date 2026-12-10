@@ -3,6 +3,7 @@ package building;
 import character.Character;
 import character.humanoid.ChristmasFairy;
 import character.humanoid.Elf;
+import interfaces.Work;
 import java.util.Set;
 
 /** Atelier de fabrication : lieu de travail des lutins et des fées de Noël. */
@@ -20,8 +21,17 @@ public class Workshop extends Building {
 
     /** Le personnage travaille automatiquement. */
     @Override
+    public boolean isWorkplace() {
+        return true;
+    }
+
+    /** Le personnage travaille automatiquement. */
+    @Override
     protected void activity(Character character) {
         activate(character);
+        if (character instanceof Work) {
+            ((Work) character).work();
+        }
         System.out.println(character.getName() + " fabrique des jouets.");
     }
 }

@@ -22,6 +22,7 @@ public class Confectionery extends Building {
     /** Le personnage mange automatiquement. */
     @Override
     protected void activity(Character character) {
+        activate(character);
         character.eat(servedFood);
     }
 }

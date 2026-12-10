@@ -1,5 +1,6 @@
 package building;
 import character.Character;
+import character.humanoid.VisitorChild;
 import enumeration.CleanlinessLevel;
 import exception.AccessDeniedException;
 import exception.CapacityExceededException;
@@ -35,6 +36,16 @@ public abstract class Building {
     }
 
     public boolean isUnique() {
+        return false;
+    }
+
+    /** Vrai pour un lieu de travail (atelier, bureau de poste). */
+    public boolean isWorkplace() {
+        return false;
+    }
+
+    /** Vrai pour un lieu de divertissement qui gère lui-même le divertissement de ses occupants. */
+    protected boolean isFunPlace() {
         return false;
     }
 
@@ -126,6 +137,9 @@ public abstract class Building {
     public void performActivity(Character character) {
         if (presentCharacters.contains(character)) {
             activity(character);
+            if (character instanceof VisitorChild && !isFunPlace()) {
+                ((VisitorChild) character).haveFun();
+            }
         }
     }
 

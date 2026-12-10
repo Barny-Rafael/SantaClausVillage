@@ -2,6 +2,7 @@ package building;
 
 import character.Character;
 import character.humanoid.PostalElf;
+import interfaces.Work;
 import java.util.Set;
 
 /** Bureau de poste : lieu de travail des elfes postiers. */
@@ -17,10 +18,17 @@ public class PostOffice extends Building {
         return Set.of(PostalElf.class);
     }
 
+    @Override
+    public boolean isWorkplace() {
+        return true;
+    }
 
     @Override
     protected void activity(Character character) {
         activate(character);
+        if (character instanceof Work) {
+            ((Work) character).work();
+        }
         System.out.println(character.getName() + " trie le courrier.");
     }
 }

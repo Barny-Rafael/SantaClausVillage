@@ -11,6 +11,7 @@ public abstract class Character implements Noise {
     protected final Gender gender;
     protected int age;
     protected int hunger;
+    public static final int MAX_HUNGER = 100;
     protected boolean resting;
     protected int christmasMagic;
     protected Building currentBuilding;
@@ -39,8 +40,24 @@ public abstract class Character implements Noise {
         System.out.println(noise);
     }
 
-    public void eat(Food food) {
+    /**
+     * Se restaure : impossible pendant le repos.
+     * @return vrai si le personnage a mangé
+     */
+    public boolean eat(Food food) {
+        if (resting) {
+            return false;
+        }
         this.hunger = Math.max(0, this.hunger - food.getNutritionalValue());
+        return true;
+    }
+
+    /** Augmente la faim, plafonnée à {@link #MAX_HUNGER}. */
+    public void increaseHunger(int amount) {
+        if (amount < 0) {
+            throw new IllegalArgumentException("L'augmentation de faim ne peut pas être négative.");
+        }
+        this.hunger = Math.min(MAX_HUNGER, this.hunger + amount);
     }
 
     public void restOrActivate() {
