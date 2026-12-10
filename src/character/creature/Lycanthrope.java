@@ -32,7 +32,7 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
     public Lycanthrope(String name, Gender gender, int age, Pack pack, boolean deaf) {
         super(name, gender, age);
         this.impetuosity = RAND.nextInt(1,101);
-        this.domination = RANK_LIST.indexOf(rank);
+        this.domination = 0;
         this.rank = null;
         if (age < 18) {
             this.ageCategory = AgeCategory.YOUNG;
@@ -75,7 +75,9 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
     }
 
     public void separatedFromPack() {
-        this.pack.removeLycanthrope(this);
+        if (this.pack != null) {
+            this.pack.removeLycanthrope(this);
+        }
         this.pack = null;
         this.rank = null;
     }
@@ -91,8 +93,13 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
         return false;
     }
 
+    public void returnToLycanthropeForm() {
+        this.human = false;
+    }
+
     public void attemptDomination(Lycanthrope target) {
-        if (target == this || target.isHuman() || this.human) {
+        if (target == this || target.isHuman() || this.human
+                || this.pack == null || this.pack != target.getPack() || this.pack.getAlphaCouple() == null) {
             return;
         }
         // La femelle alpha ne peut pas être défiée directement ainsi
@@ -109,14 +116,13 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
                 target.domination -= 1;
                 int thisRankIndex = RANK_LIST.indexOf(this.getRank());
                 int targetRankIndex = RANK_LIST.indexOf(target.getRank());
-                if (thisRankIndex < targetRankIndex) {
+                if (thisRankIndex > targetRankIndex) {
                     Rank tempRank = this.rank;
                     this.rank = target.getRank();
                     target.setRank(tempRank);
                 }
                 if (pack.getAlphaCouple().getMale() == target && this.getGender() == Gender.MALE) {
                     this.pack.getAlphaCouple().getFemale().setRank(null);
-                    target.setPack(null);
                     this.pack.newPackHierarchy();
                     this.pack.formAlphaCouple(this);
                     if (RAND.nextDouble() < 0.3) {
@@ -143,13 +149,21 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
         }
     }
 
+    /** Valeur du rang dans le niveau : α vaut le plus, ω vaut 1, un solitaire (sans rang) vaut 0. */
+    private int rankValue() {
+        if (rank == null) {
+            return 0;
+        }
+        return RANK_LIST.size() - RANK_LIST.indexOf(rank);
+    }
+
     public void calculateLevel() {
         if (this.ageCategory == AgeCategory.YOUNG) {
-            this.level = this.strength + this.domination + (RANK_LIST.size() - RANK_LIST.indexOf(rank));
+            this.level = this.strength + this.domination + rankValue();
         } else if (this.ageCategory == AgeCategory.OLD) {
-            this.level = 2 * (this.strength + this.domination + (RANK_LIST.size() - RANK_LIST.indexOf(rank)));
+            this.level = 2 * (this.strength + this.domination + rankValue());
         } else {
-            this.level = 3 * (this.strength + this.domination + (RANK_LIST.size() - RANK_LIST.indexOf(rank)));
+            this.level = 3 * (this.strength + this.domination + rankValue());
         }
     }
 
@@ -202,7 +216,7 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
         return "Lycanthrope{" +
                 "human=" + human +
                 ", impetuosity=" + impetuosity +
-                ", pack=" + pack +
+                ", pack=" + (pack != null ? "oui" : "solitaire") +
                 ", deaf=" + deaf +
                 ", level=" + level +
                 ", name='" + name +

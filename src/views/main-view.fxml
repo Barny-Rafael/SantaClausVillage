@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.MainController"
+            style="-fx-background-color: #0f3d2e; -fx-padding: 10;">
+
+    <!-- Haut : date et saison, magie de Noël, actions restantes -->
+    <top>
+        <Label fx:id="infoLabel" style="-fx-text-fill: white; -fx-font-size: 16px; -fx-padding: 0 0 10 0;"/>
+    </top>
+
+    <!-- Centre : descriptions (Village / Personnages / Bâtiments) -->
+    <center>
+        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE">
+            <Tab text="Village">
+                <TextArea fx:id="villageArea" editable="false"/>
+            </Tab>
+            <Tab fx:id="charactersTab" text="Personnages">
+                <HBox spacing="5">
+                    <ListView fx:id="characterList" prefWidth="250"/>
+                    <TextArea fx:id="characterArea" editable="false" HBox.hgrow="ALWAYS"/>
+                </HBox>
+            </Tab>
+            <Tab fx:id="buildingTab" text="Bâtiments">
+                <TextArea fx:id="buildingArea" editable="false"/>
+            </Tab>
+        </TabPane>
+    </center>
+
+    <!-- Droite : boutons des bâtiments + actions du Père Noël -->
+    <right>
+        <VBox spacing="6" prefWidth="230" style="-fx-padding: 0 0 0 10;">
+            <Label text="Bâtiments" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+            <VBox fx:id="buildingButtons" spacing="4"/>
+            <Separator/>
+            <Label text="Actions du Père Noël" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+            <Button text="Examiner" maxWidth="Infinity" onAction="#onExamine"/>
+            <Button fx:id="maintainButton" text="Demander l'entretien" maxWidth="Infinity" onAction="#onMaintain"/>
+            <ComboBox fx:id="destinationBox" promptText="Destination" maxWidth="Infinity"/>
+            <Button fx:id="transferButton" text="Transférer" maxWidth="Infinity" onAction="#onTransfer"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Button fx:id="endTurnButton" text="Fin du tour" maxWidth="Infinity"
+                    style="-fx-background-color: #8b1e1e; -fx-text-fill: white; -fx-font-weight: bold;"
+                    onAction="#onEndTurn"/>
+        </VBox>
+    </right>
+
+    <!-- Bas : console (tout ce que le modèle affiche avec System.out) -->
+    <bottom>
+        <TextArea fx:id="consoleArea" editable="false" wrapText="true" prefHeight="170"/>
+    </bottom>
+</BorderPane>

@@ -5,7 +5,8 @@ import enumeration.Gender;
 import enumeration.Rank;
 
 import java.util.Random;
-import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AlphaCouple {
     private Lycanthrope male;
@@ -16,21 +17,15 @@ public class AlphaCouple {
         this.female = female;
     }
 
-    public void reproduce() {
+    public List<Lycanthrope> reproduce() {
         Random rand = new Random();
-        int randInt =  rand.nextInt(1,8);
-        Scanner scanner = new Scanner(System.in);
-        for (int i = 0; i < randInt; i++) {
-            System.out.print("Please enter the name of the child: ");
-            String name = scanner.nextLine();
-            Gender[] genderTab = Gender.values();
-            int randGender = rand.nextInt(genderTab.length);
-            Lycanthrope temp = new Lycanthrope(name, genderTab[randGender], 0, male.getPack(), rand.nextBoolean());
-            if (temp.getPack().lycanthropesToString().contains("BETA")) {
-                temp.setRank(Rank.BETA);
-            }
-            temp.setRank(Rank.GAMMA);
+        List<Lycanthrope> litter = new ArrayList<>();
+        int size = rand.nextInt(1, 8);
+        for (int i = 1; i <= size; i++) {
+            Gender gender = rand.nextBoolean() ? Gender.MALE : Gender.FEMALE;
+            litter.add(new Lycanthrope("Louveteau " + i, gender, 0, rand.nextBoolean()));
         }
+        return litter;
     }
 
     public Lycanthrope getMale() {
