@@ -3,10 +3,10 @@ package core;
 import building.Building;
 import character.Character;
 import character.creature.Lycanthrope;
-import character.creature.Pack;
 import enumeration.CleanlinessLevel;
 import exception.AccessDeniedException;
 import exception.CapacityExceededException;
+import pack.Pack;
 
 /**
  * Le Père Noël : il n'en existe qu'un seul (singleton).
@@ -37,6 +37,8 @@ public final class SantaClaus {
     public void requestMaintenance(Building b) {
         if (b.getCleanlinessLevel() == CleanlinessLevel.BAD && b.getPresentCharacters().isEmpty()) {
             b.maintain();
+        } else {
+            System.out.println("Entretien impossible : " + b.getName() + " doit être sale et vide.");
         }
     }
 
@@ -48,6 +50,9 @@ public final class SantaClaus {
             throws AccessDeniedException, CapacityExceededException {
         if (character == null || destination == null) {
             throw new IllegalArgumentException("Le personnage et la destination ne peuvent pas être nuls.");
+        }
+        if (character.getCurrentBuilding() == destination) {
+            throw new AccessDeniedException(character.getName() + " est déjà dans " + destination.getName() + ".");
         }
         if (character instanceof Lycanthrope lycan && lycan.getPack() != null) {
             throw new AccessDeniedException(character.getName()
@@ -81,6 +86,9 @@ public final class SantaClaus {
             if (member.getCurrentBuilding() != destination) {
                 toMove++;
             }
+        }
+        if (toMove == 0) {
+            throw new AccessDeniedException("La meute est déjà dans " + destination.getName() + ".");
         }
         if (destination.getPresentCharactersNumber() + toMove > destination.getCapacity()) {
             throw new CapacityExceededException(destination.getName() + " n'a pas assez de place pour la meute.");

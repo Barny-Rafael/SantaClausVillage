@@ -26,7 +26,9 @@ import enumeration.CleanlinessLevel;
 import enumeration.Gender;
 import exception.AccessDeniedException;
 import exception.CapacityExceededException;
-import food.Food;
+import food.FoodType;
+import pack.Colony;
+import pack.Pack;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -38,11 +40,10 @@ import java.util.Set;
 /** Le village : contient le Père Noël et les bâtiments, et pilote la simulation. */
 public class Village {
     private static final int SANTA_ACTIONS_PER_TURN = 5;
-    private static final int WINNING_MAGIC = 500;
+    private static final int WINNING_MAGIC = 2000;
     private static final int LOSING_MAGIC = -100;
-    private static final String[] FOODS = {
-            "biscuit", "chocolat chaud", "guimauve", "gruau d'avoine", "sucre d'orge", "bonbon"
-    };
+    /** Au-dessus de cette faim, un personnage actif va chercher à manger dans une réserve. */
+    private static final int HUNGER_TO_EAT = 40;
 
     private final double maxSurface;
     private final int maxCapacity;
@@ -50,6 +51,7 @@ public class Village {
     private final SantaClaus santa = SantaClaus.getInstance();   // relation « has »
     private final GameClock clock = GameClock.getInstance();
     private final Random random = new Random();
+    private final Colony colony = new Colony(new ArrayList<>());
     private int turn = 0;
     private int actionsLeft = 0;
 
@@ -183,10 +185,15 @@ public class Village {
     private void nextTurn() {
         performActivities();
         randomizeCharacters();
+        feedFromReserves();
         randomizeCleanliness();
+        dirtyBuildingsEffect();
         refillReserves();
+        snowmenMelt();
+        elvesPranks();
         Set<Character> noisy = randomNoises();
         funeralEncounters(noisy);
+        colony.nextTurn(getLycanthropes(), clock);
     }
 
     /** Chaque personnage fait automatiquement l'activité de son bâtiment. */
@@ -212,6 +219,8 @@ public class Village {
             }
             if (!c.isResting() && random.nextInt(4) == 0) {
                 c.restOrActivate();   // le personnage est fatigué et se met au repos
+            } else if (c.isResting() && c.getHunger() >= HUNGER_TO_EAT) {
+                c.restOrActivate();   // la faim le réveille : il va pouvoir se restaurer
             }
             if (c.getHunger() > 50) {
                 c.updateMagic(-5);    // un personnage affamé perd de la magie
@@ -237,11 +246,109 @@ public class Village {
     private void refillReserves() {
         for (Building b : buildings) {
             if (b instanceof Reserve reserve && random.nextBoolean()) {
-                String food = FOODS[random.nextInt(FOODS.length)];
-                int stored = reserve.store(food, 1 + random.nextInt(10));
-                System.out.println(reserve.getName() + " reçoit " + stored + " " + food + ".");
+                FoodType food = FoodType.values()[random.nextInt(FoodType.values().length)];
+                int stored = reserve.store(food.getLabel(), 1 + random.nextInt(10));
+                System.out.println(reserve.getName() + " reçoit " + stored + " " + food.getLabel() + ".");
             }
         }
+    }
+
+    /** Les personnages actifs qui ont faim se restaurent avec la nourriture des réserves. */
+    private void feedFromReserves() {
+        for (Character c : getAllCharacters()) {
+            if (c.isResting() || c.getHunger() < HUNGER_TO_EAT) {
+                continue;
+            }
+            FoodType food = takeFoodFromReserves();
+            if (food != null) {
+                c.eat(food.toFood());
+                System.out.println(c.getName() + " mange : " + food.getLabel() + ".");
+            }
+        }
+    }
+
+    /** Prend une portion de nourriture dans la première réserve qui en a, ou null s'il n'y en a plus. */
+    private FoodType takeFoodFromReserves() {
+        for (Building b : buildings) {
+            if (b instanceof Reserve reserve) {
+                for (FoodType food : FoodType.values()) {
+                    if (reserve.take(food.getLabel(), 1) == 1) {
+                        return food;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Les personnages présents dans un bâtiment sale perdent un peu de magie. */
+    private void dirtyBuildingsEffect() {
+        for (Building b : buildings) {
+            if (b.getCleanlinessLevel() == CleanlinessLevel.BAD) {
+                for (Character c : b.getPresentCharacters()) {
+                    c.updateMagic(-2);
+                }
+            }
+        }
+    }
+
+    /** Les bonshommes de neige restés trop longtemps dans un bâtiment fermé fondent. */
+    private void snowmenMelt() {
+        for (Building b : buildings) {
+            for (Character c : new ArrayList<>(b.getPresentCharacters())) {
+                if (c instanceof LivingSnowman snowman) {
+                    snowman.spendTurn(!b.isOpen());
+                    if (snowman.isMelted()) {
+                        b.withdraw(snowman);
+                        snowman.setCurrentBuilding(null);
+                        System.out.println(snowman.getName() + " est resté trop longtemps à l'intérieur et a fondu !");
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Certains lutins deviennent farceurs pour quelques tours. Leurs farces font légèrement monter la magie
+     * des humanoïdes du même bâtiment qui ne sont pas au travail, et légèrement baisser celle des créatures.
+     */
+    private void elvesPranks() {
+        for (Building b : buildings) {
+            for (Character c : b.getPresentCharacters()) {
+                if (!(c instanceof Elf elf)) {
+                    continue;
+                }
+                if (!elf.isPrankster() && random.nextInt(10) == 0) {
+                    elf.becomePrankster(2 + random.nextInt(3));
+                    System.out.println(elf.getName() + " devient un lutin farceur !");
+                }
+                if (elf.isPrankster()) {
+                    System.out.println(elf.getName() + " fait une farce : " + elf.makePrank() + " !");
+                    for (Character witness : b.getPresentCharacters()) {
+                        if (witness == elf) {
+                            continue;
+                        }
+                        if (witness instanceof Humanoid && !(b instanceof Workshop || b instanceof PostOffice)) {
+                            witness.updateMagic(2);
+                        } else if (witness instanceof Creature) {
+                            witness.updateMagic(-2);
+                        }
+                    }
+                    elf.endPrankTurn();
+                }
+            }
+        }
+    }
+
+    /** Tous les lycanthropes présents dans le village. */
+    public List<Lycanthrope> getLycanthropes() {
+        List<Lycanthrope> lycanthropes = new ArrayList<>();
+        for (Character c : getAllCharacters()) {
+            if (c instanceof Lycanthrope l) {
+                lycanthropes.add(l);
+            }
+        }
+        return lycanthropes;
     }
 
     /** Certains personnages font du bruit. */
@@ -340,6 +447,10 @@ public class Village {
         return actionsLeft;
     }
 
+    public Colony getColony() {
+        return colony;
+    }
+
     // ------------------------------------------------------------------ Village de départ
 
     /** Crée le village de départ de la partie. */
@@ -347,32 +458,48 @@ public class Village {
         Workshop workshop = new Workshop("Atelier", 150, 10);
         PostOffice postOffice = new PostOffice("Bureau de poste", 60, 5);
         ToyShop toyShop = new ToyShop("Boutique de jouets", 70, 10);
-        Enclosure enclosure = new Enclosure("Enclos des rennes", 300, 10, true);
-        Confectionery confectionery = new Confectionery("Confiserie", 80, 15, new Food("biscuit", 10));
+        Enclosure reindeerEnclosure = new Enclosure("Enclos des rennes", 300, 10, true);
+        Enclosure wolfEnclosure = new Enclosure("Enclos des loups", 300, 20, false);
+        Confectionery confectionery = new Confectionery("Confiserie", 80, 15, FoodType.BISCUIT.toFood());
         Playground playground = new Playground("Aire de jeux", 200, 20);
         MagicSchool magicSchool = new MagicSchool("École de magie", 120, 10);
+        Reserve reserve = new Reserve("Réserve", 50, 100);
+        reserve.store(FoodType.OATMEAL.getLabel(), 20);
+        reserve.store(FoodType.HOT_CHOCOLATE.getLabel(), 20);
 
         List<Building> buildings = List.of(
                 new SantaClausHouse("Maison du Père Noël", 200),
                 new ClockTower("Tour de l'horloge", 50),
                 new DormitoryChalet("Chalet dortoir", 100, 10),
-                enclosure, confectionery, workshop, postOffice, magicSchool, toyShop, playground,
-                new Reserve("Réserve", 50, 100));
+                reindeerEnclosure, wolfEnclosure, confectionery, workshop, postOffice,
+                magicSchool, toyShop, playground, reserve);
 
+        List<Lycanthrope> wolves = List.of(
+                new Lycanthrope("Akela", Gender.MALE, 35),
+                new Lycanthrope("Raksha", Gender.FEMALE, 30),
+                new Lycanthrope("Grisou", Gender.MALE, 25),
+                new Lycanthrope("Nymeria", Gender.FEMALE, 22),
+                new Lycanthrope("Vieux Loup", Gender.MALE, 65));
         try {
             workshop.moveTo(new Elf("Pip", Gender.MALE, 120));
             workshop.moveTo(new ChristmasFairy("Clochette", Gender.FEMALE, 300));
             postOffice.moveTo(new PostalElf("Hermès", Gender.MALE, 90));
             toyShop.moveTo(new VisitorChild("Léo", Gender.MALE, 8));
-            enclosure.moveTo(new Reindeers("Tornade", Gender.FEMALE, 6));
+            reindeerEnclosure.moveTo(new Reindeers("Tornade", Gender.FEMALE, 6));
             playground.moveTo(new VisitorChild("Inès", Gender.FEMALE, 7));
             playground.moveTo(new LivingSnowman("Olaf", Gender.MALE, 1));
             confectionery.moveTo(new Elf("Bilbo", Gender.MALE, 200));
-            confectionery.moveTo(new Lycanthrope("Fenrir", Gender.MALE, 40));
+            confectionery.moveTo(new Lycanthrope("Fenrir", Gender.MALE, 40));       // solitaire
             magicSchool.moveTo(new ChristmasFairy("Aurore", Gender.FEMALE, 150));
+            magicSchool.moveTo(new Lycanthrope("Luna", Gender.FEMALE, 28));         // solitaire
+            for (Lycanthrope wolf : wolves) {
+                wolfEnclosure.moveTo(wolf);
+            }
         } catch (AccessDeniedException | CapacityExceededException e) {
             throw new IllegalStateException("Village de départ invalide : " + e.getMessage(), e);
         }
-        return new Village(5000, 200, buildings);
+        Village village = new Village(5000, 250, buildings);
+        village.colony.addPack(new Pack(wolves));
+        return village;
     }
 }

@@ -2,6 +2,8 @@ package building;
 
 import character.Character;
 import enumeration.CleanlinessLevel;
+import interfaces.Fun;
+import interfaces.SupernaturalBeing;
 import java.util.Set;
 
 /** Aire de jeux : ouverte, divertissement, comportement libre en créature, salit vite. */
@@ -26,6 +28,12 @@ public class Playground extends Building {
     @Override
     protected void activity(Character character) {
         activate(character);
+        if (character instanceof Fun funLover) {
+            funLover.haveFun();
+        }
+        if (character instanceof SupernaturalBeing being) {
+            being.behaveAsSupernaturalBeing();
+        }
         character.makeNoise(character.getName() + " joue librement.");
         degradeCleanliness();
     }

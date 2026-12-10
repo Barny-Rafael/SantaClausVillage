@@ -1,6 +1,7 @@
 package building;
 
 import character.Character;
+import interfaces.SupernaturalBeing;
 import java.util.Set;
 
 /** École de magie : permet de se comporter librement en créature fantastique. */
@@ -15,11 +16,13 @@ public class MagicSchool extends Building {
         return Set.of(Character.class);
     }
 
-
-    /** Le personnage adopte librement un comportement de créature fantastique. */
+    /** Les êtres fantastiques s'y comportent librement comme tels, ce qui augmente leur magie. */
     @Override
     protected void activity(Character character) {
         activate(character);
-        character.makeNoise(character.getName() + " se comporte comme une créature fantastique.");
+        if (character instanceof SupernaturalBeing being) {
+            being.behaveAsSupernaturalBeing();
+            character.makeNoise(character.getName() + " se comporte comme une créature fantastique.");
+        }
     }
 }
