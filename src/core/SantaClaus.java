@@ -25,7 +25,7 @@ public final class SantaClaus {
      * Examine un bâtiment : affiche ses caractéristiques et celles de ses personnages.
      */
     public void examineBuilding(Building b) {
-        b.viewSpec();
+        b.toString();
     }
 
     /**
@@ -41,6 +41,6 @@ public final class SantaClaus {
      * Transfère un personnage d'un bâtiment à un autre, si la destination l'accepte.
      */
     public void transferCharacter(Character c, Building destination) throws CapacityExceededException {
-        destination.moveTo(c);
+        c.moveTo(destination);
     }
-}
+

@@ -3,6 +3,8 @@ package character;
 import building.Building;
 import enumeration.CleanlinessLevel;
 import enumeration.Gender;
+import exception.AccessDeniedException;
+import exception.CapacityExceededException;
 import interfaces.Noise;
 import food.Food;
 
@@ -15,15 +17,6 @@ public abstract class Character implements Noise {
     protected int christmasMagic;
 
     public Character(String name, Gender gender, int age) {
-        this.name = name;
-        this.gender = gender;
-        this.age = age;
-        this.hunger = 0;
-        this.resting = true;
-        this.christmasMagic = 0;
-    }
-
-    public Character(String name, Gender gender, int age, Building currentBuilding) {
         this.name = name;
         this.gender = gender;
         this.age = age;

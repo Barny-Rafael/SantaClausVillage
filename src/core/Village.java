@@ -1,6 +1,7 @@
 package core;
 import building.Building;
 
+import building.Building;
 import java.util.List;
 
 /** Le village : contient le Père Noël et les bâtiments. */
