@@ -3,6 +3,8 @@ package character;
 import building.Building;
 import enumeration.CleanlinessLevel;
 import enumeration.Gender;
+import exception.AccessDeniedException;
+import exception.CapacityExceededException;
 import interfaces.Noise;
 import food.Food;
 
@@ -24,15 +26,17 @@ public abstract class Character implements Noise {
         this.christmasMagic = 0;
     }
 
-    public void move(Building building) {
-        try {
-            currentBuilding.withdraw(this);
-            this.currentBuilding = null;
-            building.add(this);
-            this.currentBuilding = building;
-        } catch(Exception e) {
-            e.printStackTrace();
+    /**
+     * Déplace le personnage vers le bâtiment donné.
+     * welcomed() valide l'accès et la capacité avant toute modification : en cas de refus,
+     * l'exception est propagée et la position reste inchangée.
+     */
+    public void move(Building building) throws AccessDeniedException, CapacityExceededException {
+        building.welcomed(this);              // lève une exception sans rien modifier
+        if (currentBuilding != null) {
+            currentBuilding.withdraw(this);   // quitte l'ancien bâtiment
         }
+        this.currentBuilding = building;      // met à jour la position
     }
 
     public void makeNoise(String noise) {
