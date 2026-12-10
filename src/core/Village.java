@@ -53,7 +53,7 @@ import java.util.function.ToIntFunction;
  */
 public class Village {
     private static final int SANTA_ACTIONS_PER_TURN = 5;
-    private static final int WINNING_MAGIC = 800;
+    private static final int WINNING_MAGIC = 500;
     private static final int LOSING_MAGIC = -100;
 
     private static final int STARVING_THRESHOLD = 50;

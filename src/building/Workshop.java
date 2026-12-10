@@ -13,7 +13,14 @@ public class Workshop extends Building {
         super(name, area, capacity);
     }
 
+    @Override
+    public boolean isWorkplace() {
+        return true;
+    }
+
     /** Seuls les lutins et les fées entrent (les créatures sont donc exclues). */
+
+
     @Override
     protected Set<Class<? extends Character>> allowedTypes() {
         return Set.of(Elf.class, ChristmasFairy.class);

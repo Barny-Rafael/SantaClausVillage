@@ -14,6 +14,11 @@ public class PostOffice extends Building {
 
     /** Seuls les elfes postiers entrent (créatures exclues). */
     @Override
+    public boolean isWorkplace() {
+        return true;
+    }
+
+    @Override
     protected Set<Class<? extends Character>> allowedTypes() {
         return Set.of(PostalElf.class);
     }

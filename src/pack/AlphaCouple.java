@@ -26,10 +26,7 @@ public class AlphaCouple {
             Gender[] genderTab = Gender.values();
             int randGender = rand.nextInt(genderTab.length);
             Lycanthrope temp = new Lycanthrope(name, genderTab[randGender], 0, male.getPack(), rand.nextBoolean());
-            if (temp.getPack().lycanthropesToString().contains("BETA")) {
-                temp.setRank(Rank.BETA);
-            }
-            temp.setRank(Rank.GAMMA);
+            male.getPack().addLycanthrope(temp);
         }
     }
 
