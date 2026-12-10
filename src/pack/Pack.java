@@ -69,10 +69,14 @@ public class Pack {
             i++;
         }
         this.alphaCouple = new AlphaCouple(male, female);
-        male.setRank(Rank.ALPHA);
-        male.calculateLevel();
-        female.setRank(Rank.ALPHA);
-        female.calculateLevel();
+        if (male != null) {
+            male.setRank(Rank.ALPHA);
+            male.calculateLevel();
+        }
+        if (female != null) {
+            female.setRank(Rank.ALPHA);
+            female.calculateLevel();
+        }
     }
 
     public List<Lycanthrope> reproduce() {

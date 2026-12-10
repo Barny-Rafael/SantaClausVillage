@@ -32,8 +32,8 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
     public Lycanthrope(String name, Gender gender, int age, Pack pack, boolean deaf) {
         super(name, gender, age);
         this.impetuosity = RAND.nextInt(1,101);
-        this.domination = 0;
         this.rank = null;
+        this.domination = 0;
         if (age < 18) {
             this.ageCategory = AgeCategory.YOUNG;
             this.strength = RAND.nextInt(34);
@@ -102,6 +102,9 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
                 || this.pack == null || this.pack != target.getPack() || this.pack.getAlphaCouple() == null) {
             return;
         }
+        if (this.pack == null || target.getPack() == null || target.getPack() != this.pack) {
+            return;
+        }
         // La femelle alpha ne peut pas être défiée directement ainsi
         if (pack.getAlphaCouple().getFemale() == target) {
             return;
@@ -158,12 +161,13 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
     }
 
     public void calculateLevel() {
+        int rankBonus = rank == null ? 0 : RANK_LIST.size() - RANK_LIST.indexOf(rank);
         if (this.ageCategory == AgeCategory.YOUNG) {
-            this.level = this.strength + this.domination + rankValue();
+            this.level = this.strength + this.domination + rankBonus;
         } else if (this.ageCategory == AgeCategory.OLD) {
-            this.level = 2 * (this.strength + this.domination + rankValue());
+            this.level = 2 * (this.strength + this.domination + rankBonus);
         } else {
-            this.level = 3 * (this.strength + this.domination + rankValue());
+            this.level = 3 * (this.strength + this.domination + rankBonus);
         }
     }
 
@@ -216,7 +220,7 @@ public final class Lycanthrope extends Creature implements SupernaturalBeing {
         return "Lycanthrope{" +
                 "human=" + human +
                 ", impetuosity=" + impetuosity +
-                ", pack=" + (pack != null ? "oui" : "solitaire") +
+                ", packMembers=" + (pack == null ? 0 : pack.getLycanthropes().size()) +
                 ", deaf=" + deaf +
                 ", level=" + level +
                 ", name='" + name +

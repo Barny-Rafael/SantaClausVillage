@@ -2,6 +2,7 @@ package character;
 
 import character.creature.*;
 import character.humanoid.*;
+import enumeration.Gender;
 import food.Food;
 import interfaces.SupernaturalBeing;
 import org.junit.jupiter.api.Test;
@@ -61,7 +62,7 @@ class CharacterTest {
     @Test
     void supernaturalBehaviourAddsTenMagic() {
         List<Character> beings = List.of(elf, new ChristmasFairy("F", null, 1),
-                new Lycanthrope("L", null, 1), new LivingSnowman("S", null, 1), new NorthSpirit("N", null, 1));
+                new Lycanthrope("L", Gender.FEMALE, 1, false), new LivingSnowman("S", null, 1), new NorthSpirit("N", null, 1));
 
         for (Character being : beings) {
             ((SupernaturalBeing) being).behaveAsSupernaturalBeing();

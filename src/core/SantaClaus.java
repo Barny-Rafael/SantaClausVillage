@@ -28,7 +28,7 @@ public final class SantaClaus {
      * Examine un bâtiment : affiche ses caractéristiques et celles de ses personnages.
      */
     public void examineBuilding(Building b) {
-        b.toString();
+        System.out.println(b);
     }
 
     /**
