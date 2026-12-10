@@ -3,6 +3,7 @@ package character;
 import character.creature.*;
 import character.humanoid.*;
 import food.Food;
+import food.FoodType;
 import interfaces.SupernaturalBeing;
 import org.junit.jupiter.api.Test;
 
@@ -16,14 +17,42 @@ class CharacterTest {
 
     @Test
     void eatingReducesHungerByNutritionalValue() {
+        elf.restOrActivate();
         elf.hunger = 30;
-        elf.eat(new Food("biscuit", 10));
 
+        assertTrue(elf.eat(new Food("biscuit", 10)));
         assertEquals(20, elf.getHunger());
     }
 
     @Test
+    void restingCharacterCannotEat() {
+        elf.hunger = 30;
+
+        assertFalse(elf.eat(new Food(FoodType.BISCUIT)));
+        assertEquals(30, elf.getHunger());
+    }
+
+    @Test
+    void hungerIncreaseIsCappedAndRejectsNegativeAmounts() {
+        elf.increaseHunger(60);
+        elf.increaseHunger(60);
+
+        assertEquals(Character.MAX_HUNGER, elf.getHunger());
+        assertThrows(IllegalArgumentException.class, () -> elf.increaseHunger(-1));
+    }
+
+    @Test
+    void foodTypesHaveSpecificNutritionalValues() {
+        Food candy = new Food(FoodType.CANDY);
+        Food oatmeal = new Food(FoodType.OATMEAL);
+
+        assertEquals("Bonbon", candy.getName());
+        assertTrue(oatmeal.getNutritionalValue() > candy.getNutritionalValue());
+    }
+
+    @Test
     void hungerNeverBecomesNegative() {
+        elf.restOrActivate();
         elf.hunger = 5;
         elf.eat(new Food("chocolat chaud", 10));
 
@@ -81,5 +110,33 @@ class CharacterTest {
         assertEquals(10, postal.getChristmasMagic());
         assertEquals(10, fairy.getChristmasMagic());
         assertEquals(20, elf.getChristmasMagic());
+    }
+
+    @Test
+    void snowmanMeltsAfterTooManyConsecutiveTurnsIndoors() {
+        LivingSnowman snowman = new LivingSnowman("Flocon", null, 4);
+
+        for (int turn = 1; turn < LivingSnowman.MAX_TURNS_INDOORS; turn++) {
+            snowman.spendTurn(true);
+            assertFalse(snowman.isMelted());
+        }
+        snowman.spendTurn(true);
+
+        assertTrue(snowman.isMelted());
+        snowman.behaveAsSupernaturalBeing();
+        assertEquals(0, snowman.getChristmasMagic());
+    }
+
+    @Test
+    void snowmanThatGoesOutsideResetsItsIndoorCounter() {
+        LivingSnowman snowman = new LivingSnowman("Flocon", null, 4);
+        for (int turn = 1; turn < LivingSnowman.MAX_TURNS_INDOORS; turn++) {
+            snowman.spendTurn(true);
+        }
+        snowman.spendTurn(false);
+        snowman.spendTurn(true);
+
+        assertFalse(snowman.isMelted());
+        assertTrue(snowman.isInside());
     }
 }
